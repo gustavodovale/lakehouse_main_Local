@@ -42,12 +42,14 @@ As seguintes bibliotecas foram instaladas no `.venv` via `pip`:
 * **`jupyter`** e **`notebook`**: Interface interativa via navegador para escrever e testar os scripts em blocos.
 
 ## Configuração de acesso no superset
+```sh
 sudo docker exec -it superset superset fab create-admin --username admin --firstname Gustavo --lastname doVale --email gustavo@teste.com --password admin
 
 sudo docker exec -it superset superset db upgrade
 
 sudo docker exec -it superset superset init
-
+```
+## criação do ambinete virtual e baixar as bibliotecas necessarias
 ```sh
 python3 -m venv .venv
 
