@@ -42,7 +42,7 @@ services:
     # networks:
     #   - web
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9030/minio/health/live"]
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 30s
       timeout: 20s
       retries: 3
@@ -196,7 +196,22 @@ services:
       - SUPERSET_SECRET_KEY=uma_chave_secreta_gigante_para_o_meu_tcc_2026_lakehouse_12345
     depends_on:
       - trino # Garante que o Trino ligue primeiro
+    command:
+      - sh
+      - -c
+      - |
+        superset db upgrade
+        superset fab create-admin \
+          --username admin \
+          --firstname Admin \
+          --lastname User \
+          --email admin@local \
+          --password admin || true
+        superset init
+        superset run -p 8088 -h 0.0.0.0 --with-threads
+
     profiles: [trino]
+    
 
 
 networks:
