@@ -6,7 +6,7 @@ spark.sql.catalog.lakehouse.uri=jdbc:postgresql://postgres-catalog:5432/${POSTGR
 spark.sql.catalog.lakehouse.jdbc.user=${POSTGRES_USER}
 spark.sql.catalog.lakehouse.jdbc.password=${POSTGRES_PASSWORD}
 
-spark.sql.catalog.lakehouse.warehouse=s3a://warehouse/
+spark.sql.catalog.lakehouse.warehouse=s3a://warehouse
 
 spark.hadoop.fs.s3a.endpoint=http://minio:9000
 spark.hadoop.fs.s3a.access.key=${MINIO_ROOT_USER}
