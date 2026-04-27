@@ -41,6 +41,13 @@ As seguintes bibliotecas foram instaladas no `.venv` via `pip`:
 * **`botocore`**: Biblioteca base de baixo nível que o Boto3 usa para as conexões.
 * **`jupyter`** e **`notebook`**: Interface interativa via navegador para escrever e testar os scripts em blocos.
 
+## Configuração de acesso no superset
+sudo docker exec -it superset superset fab create-admin --username admin --firstname Gustavo --lastname doVale --email gustavo@teste.com --password admin
+
+sudo docker exec -it superset superset db upgrade
+
+sudo docker exec -it superset superset init
+
 ```sh
 python3 -m venv .venv
 
