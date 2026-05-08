@@ -171,3 +171,7 @@ JDBC do PostgreSQL:
 ```sh
 wget -P jars/ https://repo1.maven.org/maven2/org/postgresql/postgresql/42.6.0/postgresql-42.6.0.jar
 ```
+
+Conectar com trino URL com SuperSet
+
+trino://admin@trino:8080/iceberg
