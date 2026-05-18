@@ -175,3 +175,9 @@ wget -P jars/ https://repo1.maven.org/maven2/org/postgresql/postgresql/42.6.0/po
 Conectar com trino URL com SuperSet
 
 trino://admin@trino:8080/iceberg
+
+Arrumar as portas que dão defeito
+```sh
+sudo lsof -i :{Sua porta}
+sudo kill -9 {id_processo}
+```
