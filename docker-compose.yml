@@ -1,31 +1,9 @@
 services:
-  # ---------------------------------------------------------
-  # 1. Camada de Armazenamento (MinIO)
-  # ---------------------------------------------------------
+
+  # Camada de Armazenamento (MinIO)
   minio:
     image: minio/minio:latest
     container_name: minio-storage
-    # labels:
-    #   - "traefik.enable=true"
-    #   - "traefik.docker.network=web"
-
-    #   # --- MinIO API (9000) ---
-    #   - "traefik.http.routers.minio-api.rule=Host(`minio-api.ajvale.com.br`)"
-    #   - "traefik.http.routers.minio-api.tls=true" # !!! Força o uso de SSL     
-    #   - "traefik.http.routers.minio-api.entrypoints=websecure"
-    #   - "traefik.http.routers.minio-api.tls.certresolver=myresolver"
-    #   - "traefik.http.routers.minio-api.service=minio-api-svc"
-    #   - "traefik.http.services.minio-api-svc.loadbalancer.server.port=9000"
-
-
-    #   # --- MinIO Console (9001) ---
-    #   - "traefik.http.routers.minio-iceberg.rule=Host(`minio-iceberg.ajvale.com.br`)"
-    #   - "traefik.http.routers.minio-iceberg.tls=true" # !!! Força o uso de SSL      
-    #   - "traefik.http.routers.minio-iceberg.entrypoints=websecure"
-    #   - "traefik.http.routers.minio-iceberg.tls.certresolver=myresolver"
-    #   - "traefik.http.routers.minio-iceberg.service=minio-iceberg-svc"
-    #   - "traefik.http.services.minio-iceberg-svc.loadbalancer.server.port=9001"
-
     env_file:
       - .env
     ports:
@@ -39,8 +17,6 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
-    # networks:
-    #   - web
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 30s
@@ -48,9 +24,7 @@ services:
       retries: 3
     profiles: [infra]
 
-  # ---------------------------------------------------------
-  # 2. Camada de Inicialização do MinIO
-  # ---------------------------------------------------------
+  # Serviço de Inicialização do MinIO
   minio-init:
     image: minio/mc
     container_name: minio-init
@@ -59,8 +33,6 @@ services:
     depends_on:
       minio:
         condition: service_started
-    # networks:
-    #   - web
     entrypoint: >
       /bin/sh -c "
       mc alias set myminio http://localhost:9030 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD} &&
@@ -68,16 +40,9 @@ services:
       mc mb myminio/landingzone || echo 'Bucket landingzone já existe' &&
       exit 0
       "
-    #   /bin/sh -c "
-    #  mc alias set myminio http://minio:9000 admin 7H8d212:asda &&
-    #  mc mb myminio/warehouse || echo 'Bucket já existe' &&
-    #  exit 0
-    #  "
     profiles: [infra]
 
-  # ---------------------------------------------------------
-  # 3. POSTGRES (Catálogo JDBC)
-  # ---------------------------------------------------------
+  # POSTGRES (Catálogo JDBC)
   postgres-catalog:
     image: postgres:15-alpine
     container_name: postgres-catalog
@@ -94,90 +59,24 @@ services:
       #- POSTGRES_DB=iceberg_catalog
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    # networks:
-    #   - web
     healthcheck:
-      #test: ["CMD-SHELL", "pg_isready -U admin -d iceberg_catalog"]
       test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
     profiles: [infra]
 
-  # ---------------------------------------------------------
-  # 4. SPARK + JUPYTER (Configurado para JDBC)
-  # ---------------------------------------------------------
-  #spark-iceberg:
-    #image: gustavodovale/lakehouse_main10:latest
-    #image: gustavodovale/lakehouse_root1:latest    
-    #container_name: spark-notebook
-    #labels:
-      #- "traefik.enable=true"
-
-        # --- spark-notebook ---
-      #- "traefik.http.routers.spark-notebook.rule=Host(`notebook.ajvale.com.br`)"
-      #- "traefik.http.routers.spark-notebook.entrypoints=websecure"
-      #- "traefik.http.routers.spark-notebook.tls.certresolver=myresolver"
-      #- "traefik.http.routers.spark-notebook.service=spark-notebook-svc"
-      #- "traefik.http.services.spark-notebook-svc.loadbalancer.server.port=8888"
-    # Garante que Spark só sobe quando Postgres e MinIO estiverem prontos
-    #depends_on:
-      #postgres-catalog:
-        #condition: service_healthy
-      #minio:
-        #condition: service_healthy
-    #ports:
-      # Porta usada pelo Spark / serviços internos
-      #- "8181:8181"
-      # Porta do Jupyter Notebook (acesso via navegador)
-      #- "8889:8888"
-    #env_file:
-      #- .env
-    #environment:
-      #POSTGRES_USER: ${POSTGRES_USER}
-      #POSTGRES_USER: admin
-      #POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      #POSTGRES_PASSWORD: password
-      #POSTGRES_DB: ${POSTGRES_DB}
-      #POSTGRES_DB: iceberg_catalog
-      ## Credenciais para acessar o MinIO via S3A
-      #AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-      #AWS_ACCESS_KEY_ID: admin
-      #AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-      #AWS_SECRET_ACCESS_KEY: 7H8d212:asda
-      #AWS_REGION: ${AWS_REGION}
-      #AWS_REGION: us-east-1
-      # Define o diretório HOME do usuário spark
-      #HOME: /home/spark
-      # Diz ao Spark onde está o arquivo spark-defaults.conf
-      #SPARK_DEFAULTS_CONF: /opt/spark/conf/spark-defaults.conf
-    #volumes:
-      #- ./notebooks:/home/spark/notebooks/local
-      #- ./spark:/opt/spark/conf
-    # Diretório onde o container começa ao iniciar
-    #working_dir: /home/spark/notebooks/local
-    #command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password='' --NotebookApp.notebook_dir=/home/spark/notebooks/local
-    #networks:
-      #- web
-    #profiles: [backend]
-
-  # ---------------------------------------------------------
-  # 5. TRINO
-  # ---------------------------------------------------------
+  # TRINO
   trino:
     image: trinodb/trino:latest
     container_name: trino-demo
     hostname: trino
-    #env_file:
-    #  - .env
     ports:
       - "8091:8080"
     volumes:
       - ./trino/iceberg.properties:/etc/trino/catalog/iceberg.properties
     environment:
       - JAVA_TOOL_OPTIONS=-Xmx4G
-    # networks:
-    #   - web
     depends_on:
       postgres-catalog:
         condition: service_started
