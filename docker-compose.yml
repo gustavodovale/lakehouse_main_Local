@@ -44,39 +44,36 @@ services:
 
   # POSTGRES (Catálogo JDBC)
   postgres-catalog:
-    image: postgres:15-alpine
+    image: postgres:15-alpine # utiliza a versão 15 do Postgres, que é compatível com o Trino
     container_name: postgres-catalog
     ports:
-      - "5436:5432"
+      - "5436:5432" # As portas da conexão com container e host
     env_file:
-      - .env
+      - .env # Carrega as variáveis de ambiente do arquivo .env
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      #- POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      #- POSTGRES_PASSWORD=password
-      - POSTGRES_DB=${POSTGRES_DB}
-      #- POSTGRES_DB=iceberg_catalog
+      - POSTGRES_USER=${POSTGRES_USER} # POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD} # POSTGRES_PASSWORD=password
+      - POSTGRES_DB=${POSTGRES_DB} # POSTGRES_DB=iceberg_catalog
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data # Para persistência dos dados do Postgres
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
-      interval: 10s
-      timeout: 5s
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] # Teste para verificar a saúde do serviço
+      interval: 10s # intervalo entre os testes
+      timeout: 5s # tempo limite dos testes
       retries: 5
     profiles: [infra]
 
   # TRINO
   trino:
-    image: trinodb/trino:latest
+    image: trinodb/trino:latest # ultima versão do Trino, que é compatível com o Iceberg e o PostgreSQL
     container_name: trino-demo
     hostname: trino
     ports:
-      - "8091:8080"
+      - "8091:8080" # Porta do Trino, mapeada para o host
     volumes:
-      - ./trino/iceberg.properties:/etc/trino/catalog/iceberg.properties
+      - ./trino/iceberg.properties:/etc/trino/catalog/iceberg.properties # Configuração do catálogo Iceberg
     environment:
-      - JAVA_TOOL_OPTIONS=-Xmx4G
+      - JAVA_TOOL_OPTIONS=-Xmx4G # Configura a JVM para usar mais memória
     depends_on:
       postgres-catalog:
         condition: service_started
