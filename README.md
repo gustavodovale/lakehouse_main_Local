@@ -181,3 +181,8 @@ Arrumar as portas que dão defeito
 sudo lsof -i :{Sua porta}
 sudo kill -9 {id_processo}
 ```
+
+Script para restart lake
+```sh
+./restart_lake.sh
+```
