@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "Passo 1/4: Derrubando os contêineres..."
-sudo docker compose --profile infra --profile trino down
+sudo docker compose --profile etl --profile infra --profile trino down
 
 echo "Passo 2/4: Limpando a porta 9002..."
 # O comando lsof -t retorna APENAS o número do ID, facilitando a automação

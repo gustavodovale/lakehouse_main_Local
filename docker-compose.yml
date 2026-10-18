@@ -45,6 +45,29 @@ services:
       exit 0
       "
     profiles: [infra]
+  # SPARK (ETL)
+  spark:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    container_name: spark
+    env_file:
+      - .env
+    ports:
+      - "8888:8888"   # Jupyter
+      - "4050:4050"   # interface do Spark
+    volumes:
+      - ./notebooks:/workspace/notebooks
+      - spark_tmp:/tmp/spark          # arquivos temporários do Spark (shuffle)
+    working_dir: /workspace/notebooks
+    cpus: 4
+    mem_limit: 5g
+    depends_on:
+      postgres-catalog:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    profiles: [etl]
 
   # POSTGRES (Catálogo JDBC)
   postgres-catalog:
@@ -122,6 +145,7 @@ networks:
 volumes:
   minio_data:
   postgres_data:
+  spark_tmp:
 
   
     
