@@ -2,7 +2,8 @@ services:
 
   # Camada de Armazenamento (MinIO)
   minio:
-    image: minio/minio:latest
+    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    # RELEASE.2025-09-07T16-13-09Z
     container_name: minio-storage
     env_file:
       - .env
@@ -26,7 +27,8 @@ services:
 # mc alias set myminio http://localhost:9030 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD} &&
   # Serviço de Inicialização do MinIO
   minio-init:
-    image: minio/mc
+    image: minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+    # RELEASE.2025-08-13T08-35-41Z
     container_name: minio-init
     env_file:
       - .env
@@ -46,7 +48,8 @@ services:
 
   # POSTGRES (Catálogo JDBC)
   postgres-catalog:
-    image: postgres:15-alpine # utiliza a versão 15 do Postgres, que é compatível com o Trino
+    image: postgres:15.17-alpine # utiliza a versão 15 do Postgres, que é compatível com o Trino
+    # sha256:09e4f20b14ddb3dfe3a0c825b206032aaf8f28300ba2070c0b60fc1c10c6abc7
     container_name: postgres-catalog
     ports:
       - "5436:5432" # As portas da conexão com container e host
@@ -67,7 +70,7 @@ services:
 
   # TRINO
   trino:
-    image: trinodb/trino:latest # ultima versão do Trino, que é compatível com o Iceberg e o PostgreSQL
+    image: trinodb/trino:480 # ultima versão do Trino, que é compatível com o Iceberg e o PostgreSQL
     container_name: trino-demo
     hostname: trino
     ports:
