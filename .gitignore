@@ -3,6 +3,6 @@
 /spark/spark-defaults.conf
 /trino/iceberg.properties
 /.venv
-/notebooks/data/bronze/MICRODADOS_ENEM_2023.csv
+/notebooks/data/bronze/MICRODADOS_ENEM_2023*.csv
 test_gitpull.txt
 restart_lake.sh
