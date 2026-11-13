@@ -12,9 +12,7 @@ services:
       - "9002:9001"
     environment:
       - MINIO_ROOT_USER=${MINIO_ROOT_USER}
-      #- MINIO_ROOT_USER=admin
       - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
-      #- MINIO_ROOT_PASSWORD=7H8d212:asda
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
@@ -81,9 +79,9 @@ services:
     env_file:
       - .env # Carrega as variáveis de ambiente do arquivo .env
     environment:
-      - POSTGRES_USER=${POSTGRES_USER} # POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD} # POSTGRES_PASSWORD=password
-      - POSTGRES_DB=${POSTGRES_DB} # POSTGRES_DB=iceberg_catalog
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data # Para persistência dos dados do Postgres
     healthcheck:
@@ -125,7 +123,7 @@ services:
     ports:
       - "8088:8088"
     environment:
-      - SUPERSET_SECRET_KEY=uma_chave_secreta_gigante_para_o_meu_tcc_2026_lakehouse_12345
+      - SUPERSET_SECRET_KEY=${SECRET_KEY}
     depends_on:
       - trino # Garante que o Trino ligue primeiro
     command:
