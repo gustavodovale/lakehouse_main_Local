@@ -6,3 +6,11 @@
 /notebooks/data/MICRODADOS_ENEM_2023*.csv
 test_gitpull.txt
 restart_lake.sh
+reg_lh_1x
+reg_lh_2x
+tcc
+analyze_trino_tempo.txt
+medicoes_lakehouse_2x.csv
+medicoes_lakehouse_2x.txt
+rodar_ciclos.sh
+
